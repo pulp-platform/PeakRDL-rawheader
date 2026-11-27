@@ -1,0 +1,39 @@
+enum state { IDLE = 0; BUSY = 1; ERR = 3; };
+enum prio { LOW = 0; HIGH = 3; };
+
+reg ctrl_reg {
+    field { sw = rw; } en[0:0] = 1;
+    field { sw = rw; encode = state; } mode[5:4] = 2'd1;
+    field { sw = r; hw = w; } count[23:16];
+    field { sw = rw; encode = prio; } lvl[27:26];
+    field { sw = rw; encode = prio; } cls[31:29] = 3'd3;
+};
+
+regfile chan_rf {
+    ctrl_reg ctrl;
+    reg { field {} data[31:0] = 32'hCAFE; } data @ 0x8;
+};
+
+addrmap blk_a {
+    ctrl_reg ctrl;
+    reg { regwidth = 64; field {} lo[31:0]; field {} hi[63:32] = 32'hFFFF_FFFF; } wide @ 0x10;
+    chan_rf chan[4] @ 0x100 += 0x20;
+    reg { field { sw = w; } go[0:0]; } cmd @ 0x200;
+};
+
+addrmap blk_b {
+    ctrl_reg ctrl;
+    reg { field { sw = w; } go[3:0]; } cmd;
+};
+
+addrmap top {
+    blk_a a @ 0x0;
+    blk_b b @ 0x1000;
+    ctrl_reg ctrl_alt @ 0x2000;
+    ctrl_alt.en->reset = 0;
+    reg {
+        field { sw = r; hw = w; } status[7:0];
+        field { sw = w; hw = r; } cmd[3:0] = 4'hF;
+        field { sw = rw; } irq_en[16:16] = 1;
+    } io @ 0x2010;
+};

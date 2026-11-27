@@ -17,4 +17,11 @@ typedef enum logic [3:0] {
     SQRT = 4'd5
 } opcode_e;
 
+typedef struct packed {
+    logic [23:0] rsvd_31_8; // [31:8]
+    opcode_e     op;        // [7:4]
+    logic [3:0]  rsvd_3_0;  // [3:0]
+} top__ctrl_reg_t;
+localparam top__ctrl_reg_t TOP__CTRL_REG_RESET = 32'h0;
+
 endpackage

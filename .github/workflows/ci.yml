@@ -48,6 +48,7 @@ jobs:
       - name: Lint SystemVerilog Package
         run: |
           verilator --lint-only addrmap.sv
+          verilator --lint-only tests/output/reg_structs.sv
 
   svh:
     runs-on: ubuntu-latest

@@ -70,7 +70,8 @@ SystemVerilog Package (``svpkg``)
 ---------------------------------
 
 Emits a SystemVerilog package where address calculations are exposed as
-``automatic`` functions and enum encodings as ``typedef enum`` types.
+``automatic`` functions, enum encodings as ``typedef enum`` types, and the bit
+layout of each register type as a ``typedef struct packed``.
 
 .. code-block:: bash
 
@@ -86,6 +87,55 @@ Emits a SystemVerilog package where address calculations are exposed as
         IDLE = 1'd0,
         BUSY = 1'd1
     } state_e;
+
+    typedef struct packed {
+        logic [30:0] rsvd_31_1; // [31:1]
+        state_e      fld;       // [0:0]
+    } top__status_reg_t;
+    localparam top__status_reg_t TOP__STATUS_REG_RESET = 32'h0;
+
+The register structs give testbenches typed, bit-accurate access to fields:
+
+.. code-block:: systemverilog
+
+    top__status_reg_t r = TOP__STATUS_REG_RESET;
+    r.fld = BUSY;
+    bus.write(TOP_STATUS_BASE_ADDR(1), r);
+
+Register structs follow these rules:
+
+- One struct is emitted per register *type*, named after its lexical RDL scope
+  in the same way as the default ``lexical`` type style of
+  `PeakRDL-cheader <https://github.com/SystemRDL/PeakRDL-cheader>`_: a
+  register type declared at the root scope keeps its name (``ctrl_reg_t``),
+  one declared inside a component is prefixed with that component's type
+  (``top__status_reg_t``), and types altered by parameters or dynamic property
+  assignments get the unique name the SystemRDL compiler assigns them. If scope
+  information is unavailable, the register's hierarchical path is used. Type
+  names do not depend on :option:`--base-name` or :option:`--no-prefix`.
+- Gaps between fields are filled with ``rsvd_<msb>_<lsb>`` members.
+- A field that encodes an enum uses the enum type if both have the same width,
+  and a plain ``logic`` vector otherwise.
+- The ``<TYPE>_RESET`` constant holds the register's reset value; fields
+  without a constant reset value count as ``0``.
+- SystemRDL allows a read-only and a write-only field to share bits. A register
+  with such overlapping fields gets a struct for each software view,
+  ``<TYPE>_r_t`` and ``<TYPE>_w_t``, combined in a ``typedef union packed`` with
+  members ``r`` and ``w``. Read-write fields appear in both views, and the reset
+  constant only includes readable fields:
+
+  .. code-block:: systemverilog
+
+      typedef struct packed { logic [23:0] rsvd_31_8; logic [7:0] status; } top__io_r_t;
+      typedef struct packed { logic [27:0] rsvd_31_4; logic [3:0] cmd;    } top__io_w_t;
+      typedef union packed {
+          top__io_r_t r;
+          top__io_w_t w;
+      } top__io_t;
+
+      top__io_t io;
+      io.w.cmd = 4'h3;           // to write
+      if (io.r.status == 8'h0)   // after reading
 
 
 Linker Script Header (``ldh``)

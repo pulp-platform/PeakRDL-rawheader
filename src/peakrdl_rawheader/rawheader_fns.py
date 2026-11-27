@@ -7,6 +7,7 @@
 # - Tim Fischer <fischeti@iis.ee.ethz.ch>
 
 
+from itertools import pairwise
 from typing import Any
 
 from systemrdl.node import AddrmapNode, FieldNode, MemNode, RegfileNode, RegNode
@@ -105,6 +106,139 @@ def _build_memory_ld_attrs(node: MemNode) -> str:
         pass
 
     return "".join(attrs)
+
+
+def get_reg_types(
+    top_node: AddrmapNode, enums: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Collect the unique register types and their bit layout.
+
+    Types are named after their lexical RDL scope (as PeakRDL-cheader's default
+    ``lexical`` type style does), so a register type used in several places is
+    emitted once. If two registers share a lexical name but differ in layout or
+    reset value (e.g. because of dynamic property assignments), or if no scope
+    information is available, the register's hierarchical path is used instead.
+    """
+    enum_widths = {enum["name"]: enum["width"] for enum in enums}
+    reg_types: dict[str, dict[str, Any]] = {}
+
+    for node in top_node.descendants(unroll=False):
+        if not isinstance(node, RegNode):
+            continue
+
+        reg_type = _build_reg_type(node, enum_widths)
+        hier_name = node.get_path(
+            hier_separator="__", array_suffix="", empty_array_suffix=""
+        )
+        for name in (node.get_global_type_name("__"), hier_name):
+            if name is None:
+                continue
+            if name not in reg_types:
+                reg_type["name"] = name
+                reg_types[name] = reg_type
+                break
+            if _same_reg_layout(reg_types[name], reg_type):
+                break
+
+    return list(reg_types.values())
+
+
+def _build_reg_type(node: RegNode, enum_widths: dict[str, int]) -> dict[str, Any]:
+    """Build the bit layout of a register."""
+    width = node.size * 8
+    fields: list[dict[str, Any]] = []
+    for field in sorted(node.fields(), key=lambda f: f.low):
+        field_reset = field.get_property("reset")
+        if not isinstance(field_reset, int):
+            # Unset, or driven by a signal or another field
+            field_reset = None
+        encode = field.get_property("encode")
+        encode_name = encode.type_name if encode is not None else None
+        fields.append(
+            {
+                "name": field.inst_name,
+                "lsb": field.low,
+                "msb": field.high,
+                "width": field.width,
+                "reset": field_reset,
+                "sw_readable": field.is_sw_readable,
+                "sw_writable": field.is_sw_writable,
+                "encode": encode_name,
+                # Only use the enum type if it has the same width as the field
+                "enum": encode_name
+                if enum_widths.get(encode_name) == field.width
+                else None,
+                "reserved": False,
+            }
+        )
+
+    # SystemRDL allows a read-only and a write-only field to share bits. Such a
+    # register cannot be a single struct, so it gets a read and a write view.
+    overlapping = any(a["msb"] >= b["lsb"] for a, b in pairwise(fields))
+    if overlapping:
+        members = None
+        views = {
+            "r": _build_members([f for f in fields if f["sw_readable"]], width),
+            "w": _build_members([f for f in fields if f["sw_writable"]], width),
+        }
+        # Reset value as read back from the register
+        reset_fields = [f for f in fields if f["sw_readable"]]
+    else:
+        members = _build_members(fields, width)
+        views = {}
+        reset_fields = fields
+
+    reset = 0
+    for field in reset_fields:
+        if field["reset"] is not None:
+            reset |= field["reset"] << field["lsb"]
+
+    return {
+        "width": width,
+        "fields": fields,
+        "members": members,
+        "views": views,
+        "reset": reset,
+    }
+
+
+def _build_members(fields: list[dict[str, Any]], width: int) -> list[dict[str, Any]]:
+    """Build the members of a packed struct in declaration order (MSB first),
+    with reserved members filling the gaps between fields."""
+    members: list[dict[str, Any]] = []
+    next_lsb = 0
+    for field in fields:
+        if field["lsb"] > next_lsb:
+            members.append(_reserved_member(field["lsb"] - 1, next_lsb))
+        members.append(field)
+        next_lsb = field["msb"] + 1
+    if next_lsb < width:
+        members.append(_reserved_member(width - 1, next_lsb))
+    members.reverse()
+    return members
+
+
+def _reserved_member(msb: int, lsb: int) -> dict[str, Any]:
+    return {
+        "name": f"rsvd_{msb}_{lsb}",
+        "lsb": lsb,
+        "msb": msb,
+        "width": msb - lsb + 1,
+        "reset": None,
+        "sw_readable": False,
+        "sw_writable": False,
+        "encode": None,
+        "enum": None,
+        "reserved": True,
+    }
+
+
+def _same_reg_layout(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    return (a["width"], a["fields"], a["reset"]) == (
+        b["width"],
+        b["fields"],
+        b["reset"],
+    )
 
 
 def get_enums(top_node: AddrmapNode):

@@ -13,7 +13,7 @@ from mako.template import Template
 from peakrdl.plugins.exporter import ExporterSubcommandPlugin
 from systemrdl.node import AddrmapNode
 
-from peakrdl_rawheader.rawheader_fns import get_enums, get_layout
+from peakrdl_rawheader.rawheader_fns import get_enums, get_layout, get_reg_types
 
 
 class HeaderGeneratorDescriptor(ExporterSubcommandPlugin):
@@ -106,6 +106,7 @@ class HeaderGeneratorDescriptor(ExporterSubcommandPlugin):
         # Gather data for the template
         blocks, registers, memories = get_layout(top_node)
         enums = get_enums(top_node)
+        reg_types = get_reg_types(top_node, enums)
         emit_ldh_memory = not getattr(options, "ldh_no_memory", False)
         emit_ldh_symbols = not getattr(options, "ldh_no_symbols", False)
         emit_ldh_registers = not getattr(options, "ldh_no_registers", False)
@@ -130,6 +131,7 @@ class HeaderGeneratorDescriptor(ExporterSubcommandPlugin):
             emit_ldh_registers=emit_ldh_registers,
             license_str=license_str,
             enums=enums,
+            reg_types=reg_types,
         )
         return rendered
 
