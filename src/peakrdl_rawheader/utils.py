@@ -50,3 +50,12 @@ def fmt_license(license_str: str, format: str = "svh"):
 def clog2(x: int) -> int:
     """Compute the ceiling of log2(x)."""
     return (x - 1).bit_length()
+
+
+def fmt_sv_member_type(member: dict) -> str:
+    """Format the SystemVerilog type of a register struct member."""
+    if member["enum"] is not None:
+        return f"{member['enum']}_e"
+    if member["width"] == 1:
+        return "logic"
+    return f"logic [{member['width'] - 1}:0]"

@@ -16,4 +16,10 @@ typedef enum logic [0:0] {
     BUSY = 1'd1
 } state_e;
 
+typedef struct packed {
+    logic [30:0] rsvd_31_1; // [31:1]
+    state_e      fld;       // [0:0]
+} top__status_reg_t;
+localparam top__status_reg_t TOP__STATUS_REG_RESET = 32'h0;
+
 endpackage

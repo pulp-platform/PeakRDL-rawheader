@@ -1,5 +1,5 @@
 <%!
-    from peakrdl_rawheader.utils import fmt_hex, fmt_addr_expr, fmt_idx_expr, fmt_license
+    from peakrdl_rawheader.utils import fmt_hex, fmt_addr_expr, fmt_idx_expr, fmt_license, fmt_sv_member_type
 %>\
 % if license_str is not None:
 ${fmt_license(license_str)}
@@ -44,6 +44,35 @@ typedef enum logic [${enum_width-1}:0] {
     ${field["name"].upper()} = ${enum_width}'d${field["value"]}${"," if not loop.last else ""}
 % endfor
 } ${enum["name"]}_e;
+% endfor
+<%def name="reg_struct(members, type_name)">\
+<%
+    types = [fmt_sv_member_type(m) for m in members]
+    names = [m["name"] + ";" for m in members]
+    type_len = max(len(t) for t in types)
+    name_len = max(len(n) for n in names)
+%>\
+typedef struct packed {
+% for member, type, name in zip(members, types, names):
+    ${type.ljust(type_len)} ${name.ljust(name_len)} // [${member["msb"]}:${member["lsb"]}]
+% endfor
+} ${type_name};
+</%def>\
+% for reg_type in reg_types:
+
+% if reg_type["views"]:
+% for view, members in reg_type["views"].items():
+${reg_struct(members, reg_type["name"] + "_" + view + "_t")}\
+% endfor
+typedef union packed {
+% for view in reg_type["views"]:
+    ${reg_type["name"]}_${view}_t ${view};
+% endfor
+} ${reg_type["name"]}_t;
+% else:
+${reg_struct(reg_type["members"], reg_type["name"] + "_t")}\
+% endif
+localparam ${reg_type["name"]}_t ${reg_type["name"].upper()}_RESET = ${reg_type["width"]}'h${f'{reg_type["reset"]:X}'};
 % endfor
 
 endpackage
