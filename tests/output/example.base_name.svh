@@ -8,6 +8,7 @@
 
 `define CUSTOM_STATUS_BASE_ADDR(status_idx) (64'h0 + (status_idx * 64'h4) )
 `define CUSTOM_STATUS_NUM 64'h2
+`define CUSTOM_STATUS_STRIDE 64'h4
 
 `define STATE__IDLE 0
 `define STATE__BUSY 1

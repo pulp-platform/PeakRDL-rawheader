@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `svpkg` now emits a `typedef struct packed` for each register type, with reserved members for the gaps between fields and enum-typed members for fields that encode an enum of the same width, plus a `<TYPE>_RESET` constant with the register's reset value. Registers with overlapping read-only and write-only fields get a `typedef union packed` of a read and a write view. Types are named after their lexical RDL scope, as PeakRDL-cheader does. The register types are exposed to templates as `reg_types`.
+- The `c`, `svh` and `svpkg` formats now emit a `<NAME>_STRIDE` for each register array, next to its `<NAME>_NUM`, as `ldh` already did and as they do for addrmap and regfile arrays.
 
 ## [0.2.9] - 2026-10-07
 

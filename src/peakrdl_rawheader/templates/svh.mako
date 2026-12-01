@@ -31,6 +31,7 @@ ${fmt_license(license_str)}
 % else:
 `define ${"_".join(reg["name"] + ["base_addr"]).upper()}(${fmt_idx_expr(reg["array_info"], "svh")}) (${fmt_addr_expr(reg["addr"], reg["array_info"], "svh")} )
 `define ${"_".join(reg["name"] + ["num"]).upper()} ${fmt_hex(reg["array_info"][-1]["dim"][-1], "svh")}
+`define ${"_".join(reg["name"] + ["stride"]).upper()} ${fmt_hex(reg["array_info"][-1]["stride"], "svh")}
 % endif
 
 % endfor

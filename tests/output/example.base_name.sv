@@ -9,6 +9,7 @@ function automatic longint unsigned CUSTOM_STATUS_BASE_ADDR(input int unsigned s
     return 64'h0 + (status_idx * 64'h4);
 endfunction
 localparam longint unsigned CUSTOM_STATUS_NUM = 64'h2;
+localparam longint unsigned CUSTOM_STATUS_STRIDE = 64'h4;
 
 
 typedef enum logic [0:0] {

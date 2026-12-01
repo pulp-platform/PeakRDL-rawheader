@@ -25,10 +25,12 @@ function automatic longint unsigned TOP_A_CHAN_CTRL_BASE_ADDR(input int unsigned
     return 64'h100 + (chan_idx * 64'h20);
 endfunction
 localparam longint unsigned TOP_A_CHAN_CTRL_NUM = 64'h4;
+localparam longint unsigned TOP_A_CHAN_CTRL_STRIDE = 64'h20;
 function automatic longint unsigned TOP_A_CHAN_DATA_BASE_ADDR(input int unsigned chan_idx);
     return 64'h108 + (chan_idx * 64'h20);
 endfunction
 localparam longint unsigned TOP_A_CHAN_DATA_NUM = 64'h4;
+localparam longint unsigned TOP_A_CHAN_DATA_STRIDE = 64'h20;
 localparam longint unsigned TOP_A_CMD_BASE_ADDR = 64'h200;
 localparam longint unsigned TOP_B_CTRL_BASE_ADDR = 64'h1000;
 localparam longint unsigned TOP_B_CMD_BASE_ADDR = 64'h1004;

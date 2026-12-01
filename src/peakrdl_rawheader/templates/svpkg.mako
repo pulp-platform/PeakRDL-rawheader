@@ -34,6 +34,7 @@ function automatic longint unsigned ${"_".join(reg["name"] + ["base_addr"]).uppe
     return ${fmt_addr_expr(reg["addr"], reg["array_info"], "svpkg")};
 endfunction
 localparam longint unsigned ${"_".join(reg["name"] + ["num"]).upper()} = ${fmt_hex(reg["array_info"][-1]["dim"][-1], "svpkg")};
+localparam longint unsigned ${"_".join(reg["name"] + ["stride"]).upper()} = ${fmt_hex(reg["array_info"][-1]["stride"], "svpkg")};
 % endif
 % endfor
 
