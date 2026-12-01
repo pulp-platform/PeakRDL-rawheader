@@ -42,6 +42,7 @@ output file name (``top.h`` becomes ``TOP_H``).
 
     #define TOP_STATUS_BASE_ADDR(status_idx) (0x00000000 + (status_idx * 0x00000004))
     #define TOP_STATUS_NUM 0x00000002
+    #define TOP_STATUS_STRIDE 0x00000004
     // ...
     #define state__IDLE 0
     #define state__BUSY 1
@@ -61,6 +62,7 @@ macros for inclusion in RTL or testbenches.
 
     `define TOP_STATUS_BASE_ADDR(status_idx) (64'h0 + (status_idx * 64'h4))
     `define TOP_STATUS_NUM 64'h2
+    `define TOP_STATUS_STRIDE 64'h4
     // ...
     `define STATE__IDLE 0
     `define STATE__BUSY 1
@@ -82,6 +84,8 @@ layout of each register type as a ``typedef struct packed``.
     function automatic longint unsigned TOP_STATUS_BASE_ADDR(input int unsigned status_idx);
         return 64'h0 + (status_idx * 64'h4);
     endfunction
+    localparam longint unsigned TOP_STATUS_NUM = 64'h2;
+    localparam longint unsigned TOP_STATUS_STRIDE = 64'h4;
     // ...
     typedef enum logic [0:0] {
         IDLE = 1'd0,
