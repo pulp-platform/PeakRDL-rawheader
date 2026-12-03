@@ -28,8 +28,6 @@ git commit -m "chore: release vX.Y.Z"
 git push origin main
 ```
 
-4. Optional: publish to TestPyPI first by running the `publish-test-pypi` CI job via manual `workflow_dispatch`.
-
-5. Create a new GitHub release with the matching version tag (for example `vX.Y.Z`).
+4. Create a new GitHub release with the matching version tag (for example `vX.Y.Z`).
 
 This triggers the GitHub [release workflow](.github/workflows/release.yml), which builds and publishes the package to PyPI using [Trusted Publishing](https://docs.pypi.org/trusted-publishers/).
