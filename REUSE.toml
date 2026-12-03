@@ -11,7 +11,6 @@ path = [
     "README.md",
     "CHANGELOG.md",
     "RELEASE.md",
-    "CLAUDE.md",
     ".gitignore",
     ".python-version",
     "docs/**",

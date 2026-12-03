@@ -9,8 +9,5 @@ build/
 dist/
 *.egg-info/
 .coverage
-build/
-dist/
-*.egg-info/
 .eggs/
 *.out

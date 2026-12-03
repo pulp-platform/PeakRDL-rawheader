@@ -38,6 +38,13 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Electronic Design Automation (EDA)",
 ]
 
+[project.urls]
+Homepage = "https://github.com/pulp-platform/PeakRDL-rawheader"
+Documentation = "https://pulp-platform.github.io/PeakRDL-rawheader/"
+Repository = "https://github.com/pulp-platform/PeakRDL-rawheader"
+Issues = "https://github.com/pulp-platform/PeakRDL-rawheader/issues"
+Changelog = "https://github.com/pulp-platform/PeakRDL-rawheader/blob/main/CHANGELOG.md"
+
 [project.optional-dependencies]
 cli = [
     "peakrdl-cli >= 1.2.3",
@@ -60,8 +67,3 @@ dev = [
 
 [project.entry-points."peakrdl.exporters"]
 raw-header = "peakrdl_rawheader.__peakrdl__:HeaderGeneratorDescriptor"
-
-[tool.pytest.ini_options]
-pythonpath = [
-    "peakrdl_rawheader"
-]
